@@ -1,0 +1,150 @@
+---
+title: "Made with Wasp: Searchcraft - a Rust-based Algolia alternative with Wasp as a full-stack user dashboard"
+authors: [matijasos]
+image: /img/searchcraft-vektron/searchcraft-hero.webp
+tags: [showcase, wasp, saas, rust, web dev]
+keywords: ["rust search engine", "algolia alternative", "elasticsearch alternative", "self-hosted search engine", "open source search engine alternative", "wasp framework production app", "full-stack react node prisma app", "saas dashboard framework", "open saas template", "search engine on raspberry pi", "build saas dashboard fast", "rust and react architecture", "multi-tenant saas example", "wasp use case"]
+description: "How Searchcraft, a Rust-based Algolia alternative, built Vektron - their full-stack user dashboard - with Wasp and the Open SaaS template."
+draft: true
+---
+
+import { ImgWithCaption } from './components/ImgWithCaption';
+import { VideoWithCaption } from './components/VideoWithCaption';
+
+<ImgWithCaption
+    source="img/searchcraft-vektron/searchcraft-hero.webp"
+    alt="Searchcraft - a Rust-based search engine, with Vektron, its Wasp-powered user dashboard"
+/>
+
+[Searchcraft](https://searchcraft.io) is a search engine written in Rust, competing with Elasticsearch, Algolia, OpenSearch, and Solr on a simple bet: search should be fast to integrate, light on resources, and easy to run. The full-stack app around it - auth, billing, analytics, the whole SaaS layer - is built with Wasp. Here's how a team of Rust engineers decided what to build themselves, and what not to.
+
+{/* truncate */}
+
+## TL;DR
+
+- **[Searchcraft](https://searchcraft.io)** is a search engine written in Rust: an Algolia / Elasticsearch alternative that's light enough to run full-text search over all of English Wikipedia on a single Raspberry Pi.
+- **Vektron**, their full-stack user dashboard (auth, billing, analytics, index management), is built with **Wasp** and the [Open SaaS](https://opensaas.sh) template.
+- The team could have built the SaaS layer themselves - they chose not to, so their engineering time stays in the Rust engine where they actually compete.
+- Wasp compiles to standard React + Node.js + Prisma, and they deploy it on their own AWS with their own CI/CD. No lock-in, no restructuring of their existing architecture.
+
+## What is Searchcraft?
+
+[Searchcraft](https://searchcraft.io) **is a search engine written in Rust**, **built for product search, site search, and content discovery**, competing with Elasticsearch, Algolia, OpenSearch, and Solr on a simple bet: **search should be fast to integrate, light on resources, and easy to run.**
+
+How light on resources? Their CTO, Don, runs full-text search over the *entire English Wikipedia* on a single Raspberry Pi. That's the engine's whole personality in one image: it doesn't need a cluster to be useful.
+
+{/* TODO: add footnote link once received - YouTube video of Don installing Searchcraft on a Raspberry Pi */}
+
+The team behind it is small and bootstrapped: a handful of engineers who spent years running a dev agency before going all-in on their own product. The agency years matter for this story: they shipped client work in Next.js, Nuxt, and Angular, whatever stack the client brought.
+
+And they're in production! **Their first customer is a publisher running 22 local news sites with around 4 million active readers, rolling out site by site, with e-commerce and B2B SaaS next in line.** Searchcraft ships as a managed cloud service or as a self-hosted version teams run on their own infrastructure, with SDKs for JavaScript, TypeScript, and PHP.
+
+## Every engine needs a cockpit (aka biz logic) - meet Wasp
+
+<ImgWithCaption
+    source="img/searchcraft-vektron/vektron-documents-onboarding.webp"
+    alt="Vektron's onboarding screen: import documents from a feed URL, a file, or WordPress"
+/>
+
+Searchcraft's plan is developer-led growth: win developers first, and let the product spread bottom-up. And that plan comes with a hard requirement: a developer who discovers Searchcraft at 2am needs to get from curiosity to a working search box on their own, with nobody on the other end.
+
+Walk through what that actually takes.
+
+Sign up. Create an organization, invite teammates, set roles. Spin up an index, configure a schema, weight fields, manage API keys. Watch what's happening: what people search for, where they click, what converts. And pay, which means billing, plans, and all the machinery around them.
+
+**That's a full, production-ready SaaS application (auth, database, background jobs, emails, payments, admin) wrapped around the thing you actually sell.**
+
+Searchcraft knew exactly what that build looks like. That's what the agency years taught them: the SaaS layer is a hundred solved problems that still take months to solve again, and then keep asking for maintenance forever. Every hour spent wiring auth flows and CRUD plumbing is an hour not spent on relevance ranking, ingestion speed, or memory footprint: the things Searchcraft actually competes on.
+
+So the real question was never "can we build it ourselves?" Obviously they could. The question was: **how do you get a production-grade SaaS layer without burning your engine team on it?**
+
+## Why Wasp
+
+The recommendation came from inside the house. Don, the CTO, had been following Wasp for a while, and the team gave it a serious look.
+
+What sealed it was the starter. [Open SaaS](https://opensaas.sh), Wasp's open-source SaaS template, meant auth, payments, and an admin panel existed on day one, as code they own and can deploy anywhere, not as services they rent.
+
+Two details from their evaluation stand out:
+
+**They evaluated it like engineers.** Everything Wasp generates is standard React, Node.js, and Prisma: technology the team already knew and trusted from years of client work. They could read the code, see the architecture, and confirm there was no magic they couldn't open up if they had to. Once that box was checked, the decision came down to the only resource that mattered: where their engineering months would go.
+
+**They picked it for how it holds together.** A framework's real test isn't the first week; it's month twelve, when the auth library, the ORM, the payments code, and the deploy scripts have all moved at different speeds. Wasp's pitch is that the full stack ships as one integrated, maintained piece: **the pieces are designed to work together and to keep working together as the app grows.**
+
+And for a team allergic to lock-in, the exit is built in: a Wasp app compiles to a standard React + Node.js + Prisma codebase. **It's their code.** They run it on their own AWS. **If Wasp disappeared tomorrow, the app wouldn't.**
+
+## What they built: Vektron
+
+Vektron is Searchcraft's control room: as the team puts it, "a product within a product." Customers use it to run everything: ingest documents from files or live feeds, tune search with synonyms, stop words, and per-field ranking weights, manage teams, roles, and access keys, and watch analytics on every index.
+
+> **"Vektron is our Wasp app, it's the user portal. We just like to give things cool code names."**
+
+Here are three moments that show what's actually running under the UI, because Vektron isn't a static admin panel, it's a full-stack app where Wasp is doing real work end to end:
+
+<ImgWithCaption
+    source="img/searchcraft-vektron/vektron-dashboard-analytics.webp"
+    alt="Vektron organization dashboard with live usage stats, conversion and retention scores"
+    caption="What's behind this screen: server-side queries turning raw search events into live stats and multi-tenant access control, all in one Wasp codebase."
+/>
+
+<ImgWithCaption
+    source="img/searchcraft-vektron/vektron-app-searches.webp"
+    alt="Vektron application view with the index registry and total searches chart"
+    caption="What's behind this screen: a multi-tenant index registry in Prisma, kept in sync with the Rust engine over one API, and server-side queries rolling search events up into the time windows above. The chart is React; the plumbing is Wasp's type-safe operations."
+/>
+
+<VideoWithCaption
+    source="img/searchcraft-vektron/vektron-subscription-settings.mp4"
+    alt="Vektron organization settings with subscription plans and upgrades"
+    caption="What's behind this screen: organization settings, subscription plans, and upgrades, the billing machinery every SaaS needs and nobody wants to hand-roll. It runs in the same Wasp app, wired into the quotas from the first screen."
+/>
+
+Around those three screens sits the rest of a real SaaS: the ingestion pipeline that pulls documents in from files and live feeds and infers the index schema on the way, crew management with roles (owner, developer, analyst), access keys as managed secrets, and a code-snippets page that takes a frontend dev from API key to working search box in minutes. Multi-tenant, role-based, revenue-carrying: the part of the product a customer touches every day.
+
+And it looks the part. The design work shows, and that's deliberate: for a search company, the user portal *is* the brand.
+
+## How it runs: Wasp next to Rust
+
+The shape is the interesting part. On one side, the Searchcraft engine and its supporting services (provisioning, document ingestion), all Rust, all theirs, doing the work they're actually in business to do. On the other side, Vektron: a Wasp app (React + Node.js + Prisma) that talks to the engine over an API. Customer applications consume search through the SDKs and never know the portal exists.
+
+Here's the architecture, drawn by the Searchcraft team:
+
+<ImgWithCaption
+    source="img/searchcraft-vektron/searchcraft-architecture.webp"
+    alt="Architecture diagram: Vektron (Wasp app), Searchcraft Server (Rust), provisioning and ingestion services (Rust), SDKs, customer apps"
+/>
+
+**Two systems, one product, one API between them.**
+
+Wasp didn't ask them to restructure anything; it slotted in next to the architecture they already had. If your real product lives in Rust, Go, Python, or Java, this is the part of the story that applies to you.
+
+**Deployment, their way.** The same flexibility runs through how they ship it. Wasp comes with one-line deployment commands for popular hosting providers, but teams keep complete freedom over where the app runs. Searchcraft already had infrastructure on AWS, so that's where the app went: their own CI/CD on Bitbucket Pipelines, client and server deploying separately onto the setup they already trust. Because a Wasp app compiles to standard, portable artifacts, both doors stay open: the one-line commands, or any infrastructure a team already runs. For a team like this, having that choice was part of the point.
+
+## What's next
+
+Searchcraft is rolling out to all 22 of that publisher's sites, moving into e-commerce and B2B SaaS, and expanding the platform: Searchcraft Cloud, the self-hosted Core for teams running their own infrastructure, SDKs for JavaScript, TypeScript, and PHP, and AI-powered Search Result Summaries, with more on the way for LLM-native search:
+
+> **"We are building in MCP support so that you can connect it to an LLM if you want."**
+
+{/* TODO: verify current MCP support status with the Searchcraft team before removing draft:true */}
+
+Search that agents can talk to, from an engine small enough to run anywhere: it's a good bet, and they get to make it because their engineering time goes into the engine, not the app around it.
+
+**That was the whole trade: Searchcraft's hardest problems stay in Rust, where their edge is. The SaaS layer (auth, billing, roles, admin: the parts every product needs and no product wins on) lives in a Wasp app they fully own and run on their own infrastructure.**
+
+If you're in the same spot (a real product in a custom backend, and you need a full-stack user-facing dashboard around it), that's the conversation [Wasp](/) wants to have with you.
+
+
+## FAQ
+
+**What is Searchcraft?**
+Searchcraft is a search engine written in Rust, built for product search, site search, and content discovery. It's positioned as a lighter, easier-to-run alternative to Algolia, Elasticsearch, OpenSearch, and Solr, available as a managed cloud service or self-hosted.
+
+**Can Wasp work alongside a custom backend in Rust, Go, or Python?**
+Yes. Vektron (Searchcraft's Wasp app) talks to their Rust engine over an API: two systems, one product. Wasp handles the full-stack SaaS layer (React, Node.js, Prisma) and doesn't require restructuring the architecture around it.
+
+**Is Wasp production-ready for a paying SaaS?**
+Vektron is a multi-tenant, role-based, revenue-carrying app serving Searchcraft's customers, including a publisher with 22 news sites and about 4 million readers. It runs on Searchcraft's own AWS infrastructure with their own CI/CD pipeline.
+
+---
+
+*Thanks to the Searchcraft team for the walkthroughs, the diagram, and the stories. Check out [Searchcraft](https://searchcraft.io)!*
